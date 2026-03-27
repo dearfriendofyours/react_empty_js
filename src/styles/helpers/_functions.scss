@@ -1,0 +1,48 @@
+@use "constants" as *;
+@use "sass:math";
+
+// функция плавного изменения значений
+
+/// Функция плавного изменения значений (Fluid Sizing)
+/// @param {Number} $max - Максимальное значение (в px)
+/// @param {Number} $min - Минимальное значение (в px)
+/// @param {Number} $max-vw - Ширина вьюпорта, при которой значение максимально (по умолчанию из констант)
+/// @param {Number} $min-vw - Ширина вьюпорта, при которой значение минимально (по умолчанию из констант)
+@function fluid(
+  $max,
+  $min,
+  $max-vw: $container-desktop-width,
+  $min-vw: $container-mobile-width
+) {
+  // Переводим всё в rem один раз для удобства расчетов
+  $max-rem: math.div($max, 16);
+  $min-rem: math.div($min, 16);
+  $max-vw-rem: math.div($max-vw, 16);
+  $min-vw-rem: math.div($min-vw, 16);
+
+  // Вычисляем наклон (slope)
+  // Формула: (maxSize - minSize) / (maxViewport - minViewport)
+  $slope: math.div(($max-rem - $min-rem), ($max-vw-rem - $min-vw-rem));
+
+  // Вычисляем точку пересечения с осью Y (intersection)
+  // Формула: minSize - (slope * minViewport)
+  $intersection: $min-rem - ($slope * $min-vw-rem);
+
+  // Форматируем значения для clamp
+  // Используем precision для slope (умножаем на 100 для vw)
+  $slope-vw: calc(math.round($slope * 10000) / 100) * 1vw;
+  $intersection-rem: #{$intersection}rem;
+
+  @return clamp(
+    #{$min-rem}rem,
+    #{$intersection-rem} + #{$slope-vw},
+    #{$max-rem}rem
+  );
+}
+
+/* 
+Примеры вызова:
+fluid(100, 20) — между десктопом и мобилой (по умолчанию).
+fluid(100, 20, $container-laptop-width) — между лаптопом и мобилы.
+fluid(40, 20, 1200, 800) — для специфического узкого диапазона.
+*/

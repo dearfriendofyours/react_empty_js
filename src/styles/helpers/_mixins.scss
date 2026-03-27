@@ -1,0 +1,104 @@
+@use "functions" as f;
+
+/// Миксин для создания адаптивного свойства через clamp
+/// @param {String} $prop - CSS свойство (font-size, padding, и т.д.)
+/// @param {Number} $max - Макс. значение в px
+/// @param {Number} $min - Мин. значение в px
+/// @param {Number} $max-vw - Макс. ширина экрана (опционально)
+/// @param {Number} $min-vw - Мин. ширина экрана (опционально)
+@mixin fluid-prop($prop, $max, $min, $max-vw: null, $min-vw: null) {
+  @if ($max-vw and $min-vw) {
+    #{$prop}: f.fluid($max, $min, $max-vw, $min-vw);
+  } @else {
+    #{$prop}: f.fluid($max, $min);
+  }
+}
+
+/* 
+Примеры использования в любом .module.scss
+
+.someClass {
+  Адаптивный шрифт от 48px до 24px
+  @include fluid-prop('font-size', 48, 24);
+  
+  Адаптивные отступы
+  @include fluid-prop('padding-top', 100, 40);
+  
+  Адаптивный отступ только для планшетной версии (от лаптопа до мобилы)
+  @include fluid-prop('margin-bottom', 60, 20, 1024, 390);
+}
+*/
+
+@mixin hide {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@mixin show {
+  opacity: 1;
+  visibility: visible;
+}
+
+@mixin flex-center($isInline: false) {
+  @if ($isInline) {
+    display: inline-flex;
+  } @else {
+    display: flex;
+  }
+
+  justify-content: center;
+  align-items: center;
+}
+
+@mixin abs-cover {
+  position: absolute;
+  inset: 0;
+}
+
+@mixin abs-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+}
+
+@mixin abs-x {
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+}
+
+@mixin abs-y {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+}
+
+@mixin square($size) {
+  width: $size;
+  height: $size;
+}
+
+@mixin visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  border: 0 !important;
+  padding: 0 !important;
+  white-space: nowrap !important;
+  clip-path: inset(100%) !important;
+  clip: rect(0 0 0 0) !important;
+  overflow: hidden !important;
+}
+
+// @mixin focus-visible {
+//   outline: 2px dashed var(--color-white);
+//   outline-offset: 4px;
+//   transition-duration: 0s !important;
+// }
+
+@mixin disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
